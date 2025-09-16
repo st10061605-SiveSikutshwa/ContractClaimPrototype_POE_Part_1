@@ -1,0 +1,17 @@
+﻿@model ContractClaimsPrototype.Models.ClaimDetailsVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Upload Documents for Claim #@Model.Id</h2>
+<form asp-action="Upload" method="post" class="row g-3">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="col-md-8">
+        <label class="form-label">File name (prototype)</label>
+        <input class="form-control" name="fileName" placeholder="e.g. Timesheet_Aug.pdf" />
+        <span class="text-danger">@Html.ValidationMessage("fileName")</span>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button class="btn btn-primary" type="submit">Add</button>
+    </div>
+</form>
+<p class="text-muted mt-3">In the production build, this will be a real file upload with validation and virus scanning.</p>

@@ -1,0 +1,36 @@
+﻿@model IEnumerable<ContractClaimsPrototype.Models.ClaimListItemVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Track Claims</h2>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Lecturer</th>
+                <th>Programme</th>
+                <th>Month</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>@c.LecturerName</td>
+                    <td>@c.Programme</td>
+                    <td>@c.Month</td>
+                    <td>R @c.Amount.ToString("N2")</td>
+                    <td>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", c.Status)</td>
+                    <td>@c.LastUpdated.ToString("dd MMM yyyy HH:mm")</td>
+                    <td><a class="btn btn-sm btn-outline-primary" href="/Claims/Details/@c.Id">View</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

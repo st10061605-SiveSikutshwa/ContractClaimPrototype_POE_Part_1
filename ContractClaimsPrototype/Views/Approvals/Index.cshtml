@@ -1,0 +1,57 @@
+﻿@model IEnumerable<ContractClaimsPrototype.Models.ClaimListItemVM>
+@using ContractClaimsPrototype.Models
+@{
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Approvals Work Queue</h2>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Lecturer</th>
+            <th>Programme</th>
+            <th>Month</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+        <tr>
+            <td>@c.Id</td>
+            <td>@c.LecturerName</td>
+            <td>@c.Programme</td>
+            <td>@c.Month</td>
+            <td>R @c.Amount.ToString("N2")</td>
+            <td>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", c.Status)</td>
+            <td>
+                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input type="hidden" name="to" value="@ClaimStatus.UnderReview" />
+                    <button class="btn btn-sm btn-outline-secondary">Under Review</button>
+                </form>
+                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input type="hidden" name="to" value="@ClaimStatus.Verified" />
+                    <button class="btn btn-sm btn-outline-primary">Verify</button>
+                </form>
+                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input type="hidden" name="to" value="@ClaimStatus.Approved" />
+                    <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <input type="hidden" name="to" value="@ClaimStatus.Settled" />
+                    <button class="btn btn-sm btn-dark">Settle</button>
+                </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted">Actions simulate workflow transitions for Programme Coordinators and Academic Managers.</p>

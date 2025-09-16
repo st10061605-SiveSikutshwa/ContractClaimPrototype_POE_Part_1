@@ -1,0 +1,15 @@
+﻿@model ContractClaimsPrototype.Models.ClaimStatus
+@{
+    string cls = Model switch
+    {
+        ContractClaimsPrototype.Models.ClaimStatus.Draft => "secondary",
+        ContractClaimsPrototype.Models.ClaimStatus.Submitted => "info",
+        ContractClaimsPrototype.Models.ClaimStatus.UnderReview => "warning",
+        ContractClaimsPrototype.Models.ClaimStatus.Verified => "primary",
+        ContractClaimsPrototype.Models.ClaimStatus.Approved => "success",
+        ContractClaimsPrototype.Models.ClaimStatus.Settled => "dark",
+        ContractClaimsPrototype.Models.ClaimStatus.ReturnedForCorrection => "danger",
+        _ => "secondary"
+    };
+}
+<span class="badge text-bg-@cls">@Model</span>
