@@ -10,4 +10,5 @@ namespace ContractClaimsPrototype.Tests
             Assert.True(true);
         }
     }
+
 }
