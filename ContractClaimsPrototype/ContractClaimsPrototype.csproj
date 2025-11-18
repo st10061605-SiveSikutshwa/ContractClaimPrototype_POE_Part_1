@@ -22,4 +22,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Documentation\" />
+    <Folder Include="Tests\" />
+  </ItemGroup>
+
 </Project>
