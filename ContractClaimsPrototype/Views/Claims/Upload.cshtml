@@ -2,16 +2,122 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<h2>Upload Documents for Claim #@Model.Id</h2>
-<form asp-action="Upload" method="post" class="row g-3">
-    <input type="hidden" name="id" value="@Model.Id" />
-    <div class="col-md-8">
-        <label class="form-label">File name (prototype)</label>
-        <input class="form-control" name="fileName" placeholder="e.g. Timesheet_Aug.pdf" />
-        <span class="text-danger">@Html.ValidationMessage("fileName")</span>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2>Upload Documents for Claim #@Model.Id</h2>
+    <div>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", Model.Status)</div>
+</div>
+
+<div class="row g-4 mt-1">
+    <!-- Left: context + existing docs -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Existing Documents</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    @if (Model.Documents?.Any() == true)
+                    {
+                        @foreach (var d in Model.Documents)
+                        {
+                            <li class="list-group-item">📄 @d</li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No documents uploaded yet.</li>
+                    }
+                </ul>
+
+                <a class="btn btn-outline-secondary"
+                   href="@Url.Action("Details", "Claims", new { id = Model.Id })">
+                    Back to Details
+                </a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Upload New Documents</h5>
+
+                <form asp-action="Upload"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="row g-3 needs-validation"
+                      novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="col-12">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Select files</label>
+                        <input type="file"
+                               name="files"
+                               class="form-control"
+                               multiple
+                               accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                        <small class="text-muted d-block mt-1">
+                            Allowed: PDF, DOCX, XLSX. Max 10 MB per file.
+                        </small>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                        <a class="btn btn-outline-secondary"
+                           href="@Url.Action("Details", "Claims", new { id = Model.Id })">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="col-md-4 d-flex align-items-end">
-        <button class="btn btn-primary" type="submit">Add</button>
+
+    <!-- Right: quick summary -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Claim Summary</h5>
+                <dl class="row mb-0">
+                    <dt class="col-5">Lecturer</dt>
+                    <dd class="col-7">@Model.LecturerName (@Model.LecturerNumber)</dd>
+                    <dt class="col-5">Programme</dt>
+                    <dd class="col-7">@Model.Programme</dd>
+                    <dt class="col-5">Month</dt>
+                    <dd class="col-7">@Model.Month</dd>
+                    <dt class="col-5">Amount</dt>
+                    <dd class="col-7">R @Model.Amount.ToString("N2")</dd>
+                </dl>
+            </div>
+        </div>
     </div>
-</form>
-<p class="text-muted mt-3">In the production build, this will be a real file upload with validation and virus scanning.</p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Optional client-side guard: max file size ~10 MB each
+        (function () {
+            const form = document.querySelector('form.needs-validation');
+            const input = form.querySelector('input[type="file"][name="files"]');
+            form.addEventListener('submit', function (e) {
+                const max = 10 * 1024 * 1024; // 10MB
+                if (input && input.files) {
+                    for (const f of input.files) {
+                        if (f.size > max) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            alert(`"${f.name}" is larger than 10 MB.`);
+                            return false;
+                        }
+                    }
+                }
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        })();
+    </script>
+}

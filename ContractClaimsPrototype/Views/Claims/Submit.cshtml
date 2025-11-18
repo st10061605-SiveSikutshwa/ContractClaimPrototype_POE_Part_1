@@ -2,36 +2,126 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+<!-- Full-width hero banner -->
+<div class="container-fluid px-0">
+    <div class="hero-claim-banner">
+        <img src="@(Url.Content("~/images/submit-claims.jpg"))" alt="Claims banner" />
+    </div>
+</div>
+
+<div class="container cards-lift">
+    <div class="row g-4 align-items-stretch">
+        <!-- your cards -->
+    </div>
+</div>
+
+<br />
 <h2>Submit Claim</h2>
-<form asp-action="Submit" method="post" class="row g-3">
+
+<form asp-action="Submit"
+      method="post"
+      enctype="multipart/form-data"
+      class="row g-3 needs-validation"
+      novalidate>
+    @Html.AntiForgeryToken()
+
+    <div class="col-12">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    </div>
+
     <div class="col-md-4">
         <label class="form-label">Lecturer Name</label>
-        <input class="form-control" asp-for="LecturerName" placeholder="Jane Doe" />
+        <input class="form-control" asp-for="LecturerName" placeholder="Jane Doe" required />
+        <span class="text-danger" asp-validation-for="LecturerName"></span>
     </div>
+
     <div class="col-md-4">
         <label class="form-label">Lecturer Number</label>
-        <input class="form-control" asp-for="LecturerNumber" placeholder="e.g. 12345" />
+        <input class="form-control" asp-for="LecturerNumber" placeholder="e.g. 12345" required />
+        <span class="text-danger" asp-validation-for="LecturerNumber"></span>
     </div>
+
     <div class="col-md-4">
         <label class="form-label">Programme</label>
-        <input class="form-control" asp-for="Programme" placeholder="e.g. INSY7314" />
+        <input class="form-control" asp-for="Programme" placeholder="e.g. INSY7314" required />
+        <span class="text-danger" asp-validation-for="Programme"></span>
     </div>
+
     <div class="col-md-4">
         <label class="form-label">Month</label>
-        <input class="form-control" asp-for="Month" placeholder="e.g. Aug 2025" />
+        <input class="form-control" asp-for="Month" placeholder="e.g. Aug 2025" required />
+        <small class="text-muted">Accepts “Aug 2025” or “2025-08”.</small>
+        <span class="text-danger" asp-validation-for="Month"></span>
     </div>
+
     <div class="col-md-4">
         <label class="form-label">Hours</label>
-        <input class="form-control" asp-for="Hours" type="number" step="0.5" />
+        <input class="form-control" asp-for="Hours" type="number" step="0.5" min="0" required />
+        <span class="text-danger" asp-validation-for="Hours"></span>
     </div>
+
     <div class="col-md-4">
         <label class="form-label">Rate</label>
-        <input class="form-control" asp-for="Rate" type="number" step="0.01" />
+        <input class="form-control" asp-for="Rate" type="number" step="0.01" min="0" required />
+        <span class="text-danger" asp-validation-for="Rate"></span>
     </div>
+
+    <!-- Live Amount preview (Hours × Rate) -->
+    <div class="col-md-4">
+        <label class="form-label">Amount (calculated)</label>
+        <input class="form-control" id="AmountPreview" value="R 0.00" readonly />
+    </div>
+
     <div class="col-12">
         <label class="form-label">Notes</label>
-<textarea class="form-control" asp-for="Notes" rows="3" placeholder="Optional"></textarea>
+        <textarea class="form-control" asp-for="Notes" rows="3" placeholder="Optional"></textarea>
+        <span class="text-danger" asp-validation-for="Notes"></span>
     </div>
+
+    <!-- Multiple file upload -->
+    <div class="col-12">
+        <label class="form-label">Supporting Documents</label>
+        <input type="file" name="files" class="form-control" multiple
+               accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <small class="text-muted">Accepted: PDF, DOCX, XLSX. Max 10 MB each.</small>
+    </div>
+
     <div class="col-12 d-flex align-items-center gap-2">
         <button class="btn btn-success" type="submit">Submit Claim</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Track", "Claims")">Cancel</a>
+    </div>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Bootstrap-like client-side validation
+        (() => {
+            const form = document.querySelector('form.needs-validation');
+            form.addEventListener('submit', (e) => {
+                if (!form.checkValidity()) {
+                    e.preventDefault(); e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        })();
+
+        // Live amount preview: Hours × Rate
+        (function () {
+            const hours = document.getElementById('Hours');
+            const rate  = document.getElementById('Rate');
+            const out   = document.getElementById('AmountPreview');
+
+            function update() {
+                const h = parseFloat(hours?.value || 0);
+                const r = parseFloat(rate?.value || 0);
+                const amt = (h * r) || 0;
+                out.value = 'R ' + amt.toFixed(2);
+            }
+            hours?.addEventListener('input', update);
+            rate?.addEventListener('input', update);
+            update();
+        })();
+    </script>
+}

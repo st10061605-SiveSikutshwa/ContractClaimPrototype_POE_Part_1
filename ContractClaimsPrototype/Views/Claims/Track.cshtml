@@ -2,6 +2,22 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+<!-- Full-width hero banner -->
+<div class="container-fluid px-0">
+    <div class="hero-claim-banner">
+        <img src="@(Url.Content("~/images/tracking-claims.jpg"))"
+             alt="Claims banner" />
+    </div>
+</div>
+
+<div class="container cards-lift">
+    <div class="row g-4 align-items-stretch">
+        <!-- your cards -->
+    </div>
+</div>
+
+<br />
 <h2>Track Claims</h2>
 <div class="table-responsive">
     <table class="table table-hover align-middle">
@@ -18,19 +34,34 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var c in Model)
+            @{
+                var any = Model != null && Model.Any();
+            }
+            @if (any)
+            {
+                foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Id</td>
+                        <td>@c.LecturerName</td>
+                        <td>@c.Programme</td>
+                        <td>@c.Month</td>
+                        <td>R @c.Amount.ToString("N2")</td>
+                        <td>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", c.Status)</td>
+                        <td>@c.LastUpdated.ToString("dd MMM yyyy HH:mm")</td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="/Claims/Details/@c.Id">View</a></td>
+                    </tr>
+                }
+            }
+            else
             {
                 <tr>
-                    <td>@c.Id</td>
-                    <td>@c.LecturerName</td>
-                    <td>@c.Programme</td>
-                    <td>@c.Month</td>
-                    <td>R @c.Amount.ToString("N2")</td>
-                    <td>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", c.Status)</td>
-                    <td>@c.LastUpdated.ToString("dd MMM yyyy HH:mm")</td>
-                    <td><a class="btn btn-sm btn-outline-primary" href="/Claims/Details/@c.Id">View</a></td>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No claims yet. <a href="@Url.Action("Submit", "Claims")">Submit your first claim</a>.
+                    </td>
                 </tr>
             }
         </tbody>
+
     </table>
 </div>

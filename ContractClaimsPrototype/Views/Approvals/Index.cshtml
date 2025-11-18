@@ -3,6 +3,22 @@
 @{
 Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+<!-- Full-width hero banner -->
+<div class="container-fluid px-0">
+    <div class="hero-claim-banner">
+        <img src="@(Url.Content("~/images/approved-claims.jpg"))"
+             alt="Claims banner" />
+    </div>
+</div>
+
+<div class="container cards-lift">
+    <div class="row g-4 align-items-stretch">
+        <!-- your cards -->
+    </div>
+</div>
+
+<br />
 <h2>Approvals Work Queue</h2>
 <div class="table-responsive">
 <table class="table table-striped align-middle">
@@ -27,28 +43,39 @@ Layout = "~/Views/Shared/_Layout.cshtml";
             <td>@c.Month</td>
             <td>R @c.Amount.ToString("N2")</td>
             <td>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", c.Status)</td>
-            <td>
-                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
-                    <input type="hidden" name="id" value="@c.Id" />
-                    <input type="hidden" name="to" value="@ClaimStatus.UnderReview" />
-                    <button class="btn btn-sm btn-outline-secondary">Under Review</button>
-                </form>
-                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
-                    <input type="hidden" name="id" value="@c.Id" />
-                    <input type="hidden" name="to" value="@ClaimStatus.Verified" />
-                    <button class="btn btn-sm btn-outline-primary">Verify</button>
-                </form>
-                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
-                    <input type="hidden" name="id" value="@c.Id" />
-                    <input type="hidden" name="to" value="@ClaimStatus.Approved" />
-                    <button class="btn btn-sm btn-success">Approve</button>
-                </form>
-                <form class="d-inline" method="post" asp-action="Move" asp-controller="Approvals">
-                    <input type="hidden" name="id" value="@c.Id" />
-                    <input type="hidden" name="to" value="@ClaimStatus.Settled" />
-                    <button class="btn btn-sm btn-dark">Settle</button>
-                </form>
+                    <td class="d-flex gap-2">
+                        <form asp-action="Move" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="to" value="UnderReview" />
+                            <button class="btn btn-sm btn-warning">Under Review</button>
+                        </form>
+
+                        <form asp-action="Move" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="to" value="Verified" />
+                            <button class="btn btn-sm btn-primary">Verify</button>
+                        </form>
+
+                        <form asp-action="Move" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="to" value="Approved" />
+                            <button class="btn btn-sm btn-success">Approve</button>
+                        </form>
+
+                        <form asp-action="Move" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="to" value="ReturnedForCorrection" />
+                            <input type="hidden" name="notes" value="Please correct details." />
+                            <button class="btn btn-sm btn-danger">Return</button>
+                        </form>
+
+                        <a class="btn btn-sm btn-outline-secondary" href="/Claims/Details/@c.Id">Details</a>
                     </td>
+
                 </tr>
             }
         </tbody>

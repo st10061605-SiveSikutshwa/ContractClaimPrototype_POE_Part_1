@@ -1,15 +1,18 @@
 ﻿@model ContractClaimsPrototype.Models.ClaimStatus
+
 @{
-    string cls = Model switch
+    // Choose text + Bootstrap badge color for each status
+    var (text, cls) = Model switch
     {
-        ContractClaimsPrototype.Models.ClaimStatus.Draft => "secondary",
-        ContractClaimsPrototype.Models.ClaimStatus.Submitted => "info",
-        ContractClaimsPrototype.Models.ClaimStatus.UnderReview => "warning",
-        ContractClaimsPrototype.Models.ClaimStatus.Verified => "primary",
-        ContractClaimsPrototype.Models.ClaimStatus.Approved => "success",
-        ContractClaimsPrototype.Models.ClaimStatus.Settled => "dark",
-        ContractClaimsPrototype.Models.ClaimStatus.ReturnedForCorrection => "danger",
-        _ => "secondary"
+        ContractClaimsPrototype.Models.ClaimStatus.Draft => ("Draft", "bg-secondary"),
+        ContractClaimsPrototype.Models.ClaimStatus.Submitted => ("Submitted", "bg-info"),
+        ContractClaimsPrototype.Models.ClaimStatus.UnderReview => ("Under Review", "bg-warning text-dark"),
+        ContractClaimsPrototype.Models.ClaimStatus.Verified => ("Verified", "bg-primary"),
+        ContractClaimsPrototype.Models.ClaimStatus.Approved => ("Approved", "bg-success"),
+        ContractClaimsPrototype.Models.ClaimStatus.Settled => ("Settled", "bg-success"),
+        ContractClaimsPrototype.Models.ClaimStatus.ReturnedForCorrection => ("Returned", "bg-danger"),
+        _ => ("Unknown", "bg-dark")
     };
 }
-<span class="badge text-bg-@cls">@Model</span>
+
+<span class="badge @cls">@text</span>

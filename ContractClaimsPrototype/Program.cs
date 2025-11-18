@@ -1,5 +1,6 @@
-using System.Net.Http;
-using ContractClaimsPrototype.Services;
+﻿using System.Net.Http;
+using ContractClaimsPrototype.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,30 +8,51 @@ using Microsoft.Extensions.Hosting;
 var builder = WebApplication.CreateBuilder(args);
 
 // -----------------------------
-// DEV-ONLY: Register a named HttpClient that bypasses TLS validation.
-// Keep this inside the IsDevelopment() guard so it never runs in production.
+// Database Context (EF Core)
+// -----------------------------
+builder.Services.AddDbContext<CmcsDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql =>
+        {
+            // Optional: resiliency for transient DB startup issues
+            sql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(5), null);
+        }
+    )
+);
+
+// -----------------------------
+// DEV-ONLY: Allow HTTP client ignoring SSL for local testing
 // -----------------------------
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddHttpClient("noVerify")
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
-            // WARNING: Accepts any server certificate. DEV ONLY.
+            // ⚠️ DEV ONLY: disables SSL verification
             ServerCertificateCustomValidationCallback =
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         });
 }
 
 // -----------------------------
-// Application services
+// MVC Services
 // -----------------------------
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<FakeDataService>(); // in-memory prototype data
 
 var app = builder.Build();
 
 // -----------------------------
-// HTTP pipeline
+// ✅ DEV-HELPER: create DB & apply migrations automatically
+// -----------------------------
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<CmcsDbContext>();
+    db.Database.Migrate();   // <-- this line creates CMCS_Part2 if missing
+}
+
+// -----------------------------
+// HTTP Pipeline
 // -----------------------------
 if (!app.Environment.IsDevelopment())
 {

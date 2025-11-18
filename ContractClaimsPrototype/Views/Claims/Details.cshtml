@@ -1,62 +1,121 @@
 ﻿@model ContractClaimsPrototype.Models.ClaimDetailsVM
+@using ContractClaimsPrototype.Models
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
 <div class="d-flex justify-content-between align-items-center">
     <h2>Claim #@Model.Id</h2>
     <div>@await Html.PartialAsync("~/Views/Shared/_StatusBadge.cshtml", Model.Status)</div>
 </div>
+
 <div class="row g-4 mt-1">
+    <!-- Timeline -->
     <div class="col-lg-8">
         <div class="card shadow-sm">
             <div class="card-body">
                 <h5 class="card-title">Timeline</h5>
                 <ul class="list-group list-group-flush">
-                    @foreach (var t in Model.Timeline.OrderByDescending(x => x.When))
+                    @if (Model.Timeline?.Any() == true)
                     {
-                        <li class="list-group-item d-flex justify-content-between">
-                            <div>
-                                <div class="fw-semibold">@t.Action</div>
-                                <div class="small text-muted">@t.Actor @(" • ") @t.When.ToString("dd MMM yyyy HH:mm")</div>
-                                @if (!string.IsNullOrWhiteSpace(t.Note))
-                                {
-                                    <div class="small">@t.Note</div>
-                                }
-                            </div>
-                        </li>
+                        @foreach (var t in Model.Timeline.OrderByDescending(x => x.When))
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <div>
+                                    <div class="fw-semibold">@t.Action</div>
+                                    <div class="small text-muted">
+                                        @t.Actor @(" • ") @t.When.ToString("dd MMM yyyy HH:mm")
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(t.Note))
+                                    {
+                                        <div class="small">@t.Note</div>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No timeline entries yet.</li>
                     }
                 </ul>
             </div>
         </div>
     </div>
+
+    <!-- Summary + Docs + Review -->
     <div class="col-lg-4">
+        <!-- Summary -->
         <div class="card shadow-sm mb-3">
             <div class="card-body">
                 <h5 class="card-title">Summary</h5>
                 <dl class="row mb-0">
                     <dt class="col-5">Lecturer</dt>
                     <dd class="col-7">@Model.LecturerName</dd>
+
                     <dt class="col-5">Programme</dt>
                     <dd class="col-7">@Model.Programme</dd>
+
                     <dt class="col-5">Month</dt>
                     <dd class="col-7">@Model.Month</dd>
+
                     <dt class="col-5">Amount</dt>
                     <dd class="col-7">R @Model.Amount.ToString("N2")</dd>
                 </dl>
             </div>
         </div>
 
-
-        <div class="card shadow-sm">
+        <!-- Documents -->
+        <div class="card shadow-sm mb-3">
             <div class="card-body">
                 <h5 class="card-title">Documents</h5>
                 <ul class="list-group list-group-flush mb-3">
-                    @foreach (var d in Model.Documents)
+                    @if (Model.Documents?.Any() == true)
                     {
-                        <li class="list-group-item">📄 @d</li>
+                        @foreach (var d in Model.Documents)
+                        {
+                            <li class="list-group-item">📄 @d</li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No documents uploaded yet.</li>
                     }
                 </ul>
-                <a class="btn btn-outline-secondary" href="/Claims/Upload/@Model.Id">Upload Supporting Docs</a>
+                <a class="btn btn-outline-secondary w-100"
+                   href="@Url.Action("Upload", "Claims", new { id = Model.Id })">
+                    Upload Supporting Docs
+                </a>
+            </div>
+        </div>
+
+        <!-- Review Decision (new for Part 2) -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Review Decision</h5>
+                <form asp-action="Review" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="col-12">
+                        <label class="form-label">Decision</label>
+                        <select name="decision" class="form-select">
+                            <option value="underreview">Mark Under Review</option>
+                            <option value="approve">Approve</option>
+                            <option value="reject">Reject</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Notes (optional / reason if rejecting)</label>
+                        <textarea name="notes" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Decision</button>
+                        <a href="@Url.Action("Track", "Claims")" class="btn btn-outline-secondary">Back</a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
